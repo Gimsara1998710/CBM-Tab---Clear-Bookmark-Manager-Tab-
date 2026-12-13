@@ -30,11 +30,11 @@ Custom new tab page with a customizable clock, search bar, live wallpapers, unli
 - Import bookmarks from HTML and backup/restore settings via JSON
 
 ## Installation (Firefox, Brave, Chrome, Edge & more...)
-1. Download or clone this repository and extract the folder.
-2. Open `chrome://extensions` or `brave://extensions`.
+1. Download or clone this repository and **extract** the folder.
+2. Open **Extensions Manager** in your Browser (`chrome://extensions` , `brave://extensions` , ....).
 3. Enable **Developer mode** (top right).
 4. Click **Load unpacked** and select the project folder.
-5. Open a new tab (`Ctrl + T`) to start using **𝓒𝓑𝓜 𝓽𝓪𝓫**.
+5. Open a **new tab** (`Ctrl + T`) to start using **𝓒𝓑𝓜 𝓽𝓪𝓫**.
 
 ## License
-Copyright © 2027. All Rights Reserved By ΛLFHΛ.
+Copyright © 2027. All Rights Reserved By **ΛLFHΛ**.
