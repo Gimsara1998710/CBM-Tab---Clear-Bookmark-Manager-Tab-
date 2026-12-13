@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>New Tab</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg-image: url('https://images.unsplash.com/photo-1518709268805-4e9042af9f23?q=80&w=1600&auto=format&fit=crop');
+    --bg-brightness: 0.65;
+    --sec-color-rgb: 20, 16, 19;
+    --sec-opacity: 0.86;
+    --card-bg: rgba(var(--sec-color-rgb), var(--sec-opacity));
+    --card-border: rgba(255, 255, 255, 0.14);
+    --accent: #e0533c;
+    --accent-soft: rgba(224, 83, 60, 0.22);
+    --text-main: #f4f4f6;
+    --text-muted: #a6a6b2;
+    --radius-lg: 16px;
+    --radius-md: 12px;
+    --radius-sm: 9px;
+    --clock-size: 54px;
+    --search-max-width: 520px;
+    --search-opacity: 0.86;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+
+  html { scroll-behavior: auto; }
+
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.2); border-radius: 999px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+  body {
+    min-height: 100vh;
+    color: var(--text-main);
+    padding: 40px 28px 36px;
+    position: relative;
+    overflow-x: hidden;
+    background-color: #0e0c0d;
+  }
+
+  /* Top-Left Watermark */
+  .top-watermark {
+    position: fixed;
+    top: 14px;
+    left: 18px;
+    font-size: 11.5px;
+    letter-spacing: 0.4px;
+    color: rgba(244, 244, 246, 0.42);
+    pointer-events: none;
+    user-select: none;
+    z-index: 40;
+  }
+
+  /* Small Watermark Inside Settings Modals */
+  .modal-watermark {
+    font-size: 11px;
+    color: var(--text-muted);
+    opacity: 0.72;
+    letter-spacing: 0.3px;
+    margin-bottom: 10px;
+  }
+
+  .wallpaper-layer {
+    position: fixed;
+    inset: 0;
+    background-image: var(--bg-image);
+    background-position: center center;
+    background-size: cover;
+    background-repeat: no-repeat;
+    filter: brightness(var(--bg-brightness));
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+    will-change: filter;
+  }
+
+  .wallpaper-layer.video-active { background-image: none !important; }
+
+  .wallpaper-video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: none;
+    pointer-events: none;
+  }
+
+  .wallpaper-layer.video-active .wallpaper-video { display: block; }
+
+  .page-wrap {
+    max-width: 1320px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+  }
+
+  .search-wrapper {
+    min-height: calc(100vh - 120px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 24px;
+  }
+
+  .clock-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    user-select: none;
+  }
+
+  .clock-box.hidden { display: none; }
+
+  .clock-time {
+    font-size: var(--clock-size);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+    color: var(--text-main);
+  }
+
+  .clock-period {
+    font-size: calc(var(--clock-size) * 0.32);
+    font-weight: 600;
+    color: var(--accent);
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+
+  .clock-date {
+    margin-top: 6px;
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--text-muted);
+  }
+
+  .clock-date.hidden { display: none; }
+
+  .google-search-form {
+    width: 100%;
+    max-width: var(--search-max-width);
+    display: flex;
+    align-items: center;
+    background: rgba(var(--sec-color-rgb), var(--search-opacity));
+    border: 1px solid var(--card-border);
+    border-radius: 999px;
+    padding: 4px 18px;
+  }
+
+  .google-search-form.hidden { display: none; }
+  .google-search-form:focus-within { border-color: var(--accent); }
+
+  .google-search-form input {
+    width: 100%;
+    background: transparent;
+    border: none;
+    color: var(--text-main);
+    font-size: 15px;
+    padding: 9px 4px;
+    outline: none;
+  }
+
+  .google-search-form input::placeholder { color: var(--text-muted); }
+
+  .edit-banner {
+    display: none;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    margin: 0 auto 22px;
+    padding: 8px 16px;
+    background: rgba(20, 16, 19, 0.96);
+    border: 1px solid var(--accent);
+    border-radius: 999px;
+    width: fit-content;
+    font-size: 13px;
+    flex-wrap: wrap;
+  }
+
+  body.edit-mode .edit-banner { display: flex; }
+
+  .masonry-wrapper { display: flex; gap: 14px; align-items: flex-start; }
+
+  .masonry-col {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .section-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius-lg);
+    padding: 14px 16px;
+    position: relative;
+  }
+
+  .section-card:hover { border-color: rgba(255, 255, 255, 0.24); }
+
+  body.compact-mode { padding-top: 28px; }
+  body.compact-mode .search-wrapper { min-height: calc(100vh - 108px); margin-bottom: 16px; }
+  body.compact-mode .masonry-wrapper, body.compact-mode .masonry-col { gap: 9px; }
+  body.compact-mode .section-card { padding: 9px 11px; border-radius: 13px; }
+  body.compact-mode .section-header { padding-bottom: 6px; margin-bottom: 6px; }
+  body.compact-mode .section-title { font-size: 14px; }
+  body.compact-mode .links-list { gap: 1px; max-height: 320px; }
+  body.compact-mode .link-row { padding: 3px 6px; border-radius: 7px; }
+  body.compact-mode .link-row a { gap: 8px; font-size: 12.5px; }
+  body.compact-mode .link-row img.bm-icon { width: 14px; height: 14px; }
+  body.compact-mode .icon-action-btn { width: 23px; height: 23px; font-size: 12.5px; }
+
+  body.edit-mode .section-card {
+    cursor: grab;
+    border-style: dashed;
+    border-color: rgba(255, 255, 255, 0.36);
+  }
+
+  body.edit-mode .section-card:active { cursor: grabbing; }
+  .section-card.dragging { opacity: 0.45; }
+  .section-card.drag-over { border-style: solid !important; border-color: var(--accent) !important; }
+
+  .empty-slot-zone {
+    min-height: 76px;
+    border: 1.5px dashed rgba(255, 255, 255, 0.24);
+    border-radius: var(--radius-lg);
+    background: var(--card-bg);
+    color: var(--text-muted);
+    font-size: 12.5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .empty-slot-zone.drag-over {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: #fff;
+  }
+
+  .section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 9px;
+    margin-bottom: 9px;
+    border-bottom: 1px solid var(--card-border);
+    gap: 8px;
+  }
+
+  .section-title {
+    font-size: 15px;
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .drag-handle-pill {
+    display: none;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-main);
+    background: var(--accent-soft);
+    border: 1px solid rgba(224, 83, 60, 0.45);
+    padding: 3px 9px;
+    border-radius: 999px;
+    flex-shrink: 0;
+  }
+
+  body.edit-mode .drag-handle-pill { display: inline-block; }
+  body.edit-mode .section-actions { display: none; }
+
+  .section-actions {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+    position: relative;
+  }
+
+  .icon-action-btn {
+    width: 26px;
+    height: 26px;
+    border-radius: 999px;
+    border: 1px solid var(--card-border);
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text-main);
+    font-size: 13px;
+    line-height: 1;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+  }
+
+  .icon-action-btn:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .icon-action-btn.del-sec:hover { background: #e04343; border-color: #e04343; }
+
+  .sec-menu-dropdown {
+    position: absolute;
+    right: 0;
+    top: 30px;
+    width: 140px;
+    background: rgba(18, 14, 17, 0.98);
+    border: 1px solid var(--card-border);
+    border-radius: 10px;
+    padding: 4px;
+    display: none;
+    flex-direction: column;
+    gap: 2px;
+    z-index: 30;
+  }
+
+  .sec-menu-dropdown.open { display: flex; }
+
+  .sec-menu-item {
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    border: none;
+    color: var(--text-main);
+    padding: 7px 9px;
+    border-radius: 7px;
+    font-size: 12.5px;
+    cursor: pointer;
+  }
+
+  .sec-menu-item:hover { background: var(--accent-soft); color: #fff; }
+  .sec-menu-item.danger { color: #ff7b7b; }
+  .sec-menu-item.danger:hover { background: rgba(255, 85, 85, 0.18); color: #ff9c9c; }
+
+  .links-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    max-height: 280px;
+    overflow-y: auto;
+    padding-right: 2px;
+  }
+
+  .link-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 5px 8px;
+    border-radius: var(--radius-sm);
+  }
+
+  .link-row:hover { background: rgba(255, 255, 255, 0.08); }
+
+  .link-row a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    color: var(--text-main);
+    font-size: 13.5px;
+    flex: 1;
+    min-width: 0;
+  }
+
+  body.edit-mode .link-row a { pointer-events: none; }
+
+  .link-row a span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .link-row img.bm-icon {
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+    flex-shrink: 0;
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  body.hide-icons .link-row img.bm-icon { display: none; }
+
+  .del-link-btn {
+    background: none;
+    border: none;
+    color: transparent;
+    font-size: 12px;
+    width: 20px;
+    height: 20px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+
+  .link-row:hover .del-link-btn { color: var(--text-muted); }
+  .del-link-btn:hover { color: #ff6b6b !important; background: rgba(255, 107, 107, 0.16); }
+
+  .empty-section-hint {
+    color: var(--text-muted);
+    font-size: 12.5px;
+    padding: 12px 6px;
+    text-align: center;
+  }
+
+  /* Bottom Centered Two-Line Footer at End of Page Scroll */
+  .page-footer {
+    margin-top: 46px;
+    padding-bottom: 14px;
+    text-align: center;
+    font-size: 11px;
+    line-height: 1.55;
+    color: rgba(244, 244, 246, 0.52);
+    user-select: none;
+  }
+
+  .settings-anchor { position: fixed; left: 18px; bottom: 18px; z-index: 60; }
+
+  .settings-trigger {
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
+    border: 1px solid var(--card-border);
+    background: rgba(20, 16, 19, 0.94);
+    color: var(--text-main);
+    font-size: 15px;
+    line-height: 1;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+  }
+
+  .settings-trigger:hover { border-color: var(--accent); background: rgba(30, 24, 28, 0.98); }
+
+  .settings-popover {
+    position: absolute;
+    left: 0;
+    bottom: 42px;
+    width: 274px;
+    max-height: calc(100vh - 76px);
+    overflow-y: auto;
+    background: rgba(18, 14, 17, 0.98);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius-md);
+    padding: 8px;
+    display: none;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .settings-popover.open { display: flex; }
+
+  .settings-section-card {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    padding: 5px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .settings-group-label {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.75px;
+    text-transform: uppercase;
+    color: var(--accent);
+    padding: 4px 8px 5px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    margin-bottom: 2px;
+  }
+
+  .settings-item {
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    border: none;
+    color: var(--text-main);
+    padding: 7px 9px;
+    border-radius: 8px;
+    font-size: 13px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .settings-item:hover { background: var(--accent-soft); color: #fff; }
+  .settings-item .sub-hint { font-size: 11px; color: var(--text-muted); }
+  .settings-item.danger { color: #ff7b7b; }
+  .settings-item.danger:hover { background: rgba(255, 85, 85, 0.18); color: #ff9c9c; }
+
+  .switch-track {
+    width: 34px;
+    height: 19px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.22);
+    position: relative;
+    flex-shrink: 0;
+  }
+
+  .switch-thumb {
+    width: 15px;
+    height: 15px;
+    border-radius: 999px;
+    background: #141824;
+    position: absolute;
+    top: 2px;
+    left: 2px;
+  }
+
+  .switch-track.on { background: var(--accent); }
+  .switch-track.on .switch-thumb { left: 17px; background: #fff; }
+
+  .add-section-fab {
+    position: fixed;
+    right: 18px;
+    bottom: 18px;
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
+    border: 1px solid var(--card-border);
+    background: rgba(20, 16, 19, 0.94);
+    color: var(--text-main);
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    z-index: 60;
+  }
+
+  .add-section-fab:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.72);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    z-index: 999;
+  }
+
+  .modal-backdrop.active { display: flex; }
+
+  .modal {
+    width: 100%;
+    max-width: 440px;
+    background: rgba(22, 17, 21, 0.99);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+  }
+
+  .modal-lg { max-width: 620px; }
+  .modal h3 { font-size: 16px; margin-bottom: 4px; }
+  .modal p { font-size: 13px; color: var(--text-muted); margin-bottom: 14px; }
+  .modal-field { margin-bottom: 13px; }
+
+  .modal-field-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+  }
+
+  .modal-field label { font-size: 12.5px; color: var(--text-muted); }
+
+  .modal-toggle-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 10px;
+    border-radius: var(--radius-sm);
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    margin-bottom: 9px;
+    cursor: pointer;
+    font-size: 13px;
+  }
+
+  .range-val { font-size: 12px; color: var(--text-main); font-weight: 500; }
+  .modal-field input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+  .color-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+  .color-row input[type="color"] {
+    width: 42px;
+    height: 34px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .swatch-btn {
+    width: 22px;
+    height: 22px;
+    border-radius: 999px;
+    border: 1.5px solid rgba(255, 255, 255, 0.3);
+    cursor: pointer;
+  }
+
+  .modal-field input[type="text"],
+  .modal-field select {
+    width: 100%;
+    padding: 9px 12px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--card-border);
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--text-main);
+    font-size: 13.5px;
+    outline: none;
+  }
+
+  .modal-field select option { background: #1a1317; color: var(--text-main); }
+  .modal-field input[type="text"]:focus, .modal-field select:focus { border-color: var(--accent); }
+
+  .btn {
+    background: rgba(255, 255, 255, 0.07);
+    color: var(--text-main);
+    border: 1px solid var(--card-border);
+    padding: 7px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    font-size: 12.5px;
+    font-weight: 500;
+  }
+
+  .btn:hover { border-color: var(--accent); background: var(--accent-soft); }
+  .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn-danger { background: #d9383a; border-color: #d9383a; color: #fff; }
+  .btn-danger:hover { background: #b8292b; border-color: #b8292b; }
+
+  .import-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+  }
+
+  .import-list {
+    max-height: 260px;
+    overflow-y: auto;
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius-md);
+    padding: 6px;
+    background: rgba(0, 0, 0, 0.25);
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .import-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 8px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    font-size: 13px;
+  }
+
+  .import-row:hover { background: rgba(255, 255, 255, 0.07); }
+  .import-row input[type="checkbox"] { accent-color: var(--accent); width: 15px; height: 15px; cursor: pointer; }
+  .import-title { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  .import-folder {
+    font-size: 11px;
+    color: var(--text-muted);
+    background: rgba(255, 255, 255, 0.06);
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+
+  .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+
+  @media (max-width: 560px) {
+    body { padding: 24px 14px 32px; }
+    .search-wrapper { min-height: calc(100vh - 100px); margin-bottom: 18px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="top-watermark">𝓒𝓑𝓜 𝓽𝓪𝓫</div>
+
+<div class="wallpaper-layer" id="wallpaperLayer">
+  <video class="wallpaper-video" id="wallpaperVideo" autoplay loop muted playsinline preload="metadata"></video>
+</div>
+
+<div class="page-wrap">
+  <div class="search-wrapper">
+    <div class="clock-box" id="clockBox">
+      <div class="clock-time" id="clockTime">12:00<span class="clock-period" id="clockPeriod">AM</span></div>
+      <div class="clock-date" id="clockDate">Sunday, December 13, 2026</div>
+    </div>
+
+    <form class="google-search-form" id="searchForm" action="https://www.google.com/search" method="GET" target="_self">
+      <input type="text" name="q" id="googleQuery" placeholder="Search Google..." autocomplete="off" autofocus>
+    </form>
+  </div>
+
+  <div class="edit-banner" id="editBanner">
+    <span>Drag sections to move</span>
+    <button class="btn" id="bannerCustomizeBtn" style="padding: 4px 12px; font-size: 12px;">Customize Style</button>
+    <button class="btn btn-primary" id="bannerDoneBtn" style="padding: 4px 12px; font-size: 12px;">Done</button>
+  </div>
+
+  <div class="masonry-wrapper" id="masonryWrapper"></div>
+
+  <footer class="page-footer">
+    <div>Copyright © 2027</div>
+    <div>All Rights Reserved By ΛLFHΛ</div>
+  </footer>
+</div>
+
+<div class="settings-anchor" id="settingsAnchor">
+  <div class="settings-popover" id="settingsPopover">
+    <div class="settings-section-card">
+      <div class="settings-group-label">Appearance</div>
+      <button class="settings-item" id="compactModeBtn" title="Reduce spacing to show more bookmarks">
+        <span>Compact mode</span>
+        <span class="switch-track" id="compactSwitch"><span class="switch-thumb"></span></span>
+      </button>
+      <button class="settings-item" id="groupToolsBtn" title="Group section right-side buttons into one menu">
+        <span>Group right-side tools</span>
+        <span class="switch-track" id="groupToolsSwitch"><span class="switch-thumb"></span></span>
+      </button>
+      <button class="settings-item" id="iconVisBtn">
+        <span>Icon visibility</span>
+        <span class="switch-track on" id="iconVisSwitch"><span class="switch-thumb"></span></span>
+      </button>
+      <button class="settings-item" id="openAppearanceBtn">
+        <span>Theme &amp; brightness</span>
+        <span class="sub-hint">›</span>
+      </button>
+    </div>
+
+    <div class="settings-section-card">
+      <div class="settings-group-label">Clock &amp; Search</div>
+      <button class="settings-item" id="openClockBtn">
+        <span>Clock settings</span>
+        <span class="sub-hint" id="clockModeHint">12h</span>
+      </button>
+      <button class="settings-item" id="openSearchBtn">
+        <span>Search bar settings</span>
+        <span class="sub-hint" id="searchEngineHint">Google</span>
+      </button>
+    </div>
+
+    <div class="settings-section-card">
+      <div class="settings-group-label">Layout &amp; Bookmarks</div>
+      <button class="settings-item" id="editModeMenuBtn">
+        <span>Edit sections</span>
+        <span class="sub-hint">Move</span>
+      </button>
+      <button class="settings-item" id="importBookmarksBtn">
+        <span>Import bookmarks</span>
+        <span class="sub-hint">HTML</span>
+      </button>
+      <button class="settings-item" id="openWallpaperBtn">
+        <span>Change wallpaper</span>
+        <span class="sub-hint">Img/Vid</span>
+      </button>
+    </div>
+
+    <div class="settings-section-card">
+      <div class="settings-group-label">Backup &amp; Reset</div>
+      <button class="settings-item" id="exportBackupBtn">Backup</button>
+      <button class="settings-item" id="importBackupBtn">Restore</button>
+      <button class="settings-item danger" id="deleteAllBtn">Delete all</button>
+    </div>
+  </div>
+  <button class="settings-trigger" id="settingsBtn" title="Settings">⚙</button>
+</div>
+
+<button class="add-section-fab" id="addSectionFab" title="Add Section">+</button>
+
+<input type="file" id="bookmarkHtmlFile" accept=".html,.htm" style="display: none;">
+<input type="file" id="backupJsonFile" accept=".json" style="display: none;">
+
+<!-- Clock Settings Modal -->
+<div class="modal-backdrop" id="clockSettingsModal">
+  <div class="modal" id="clockSettingsDialog">
+    <h3>Clock Settings</h3>
+    <div class="modal-watermark">𝓒𝓑𝓜 𝓽𝓪𝓫</div>
+    <p>Customize the clock above the search bar.</p>
+
+    <div class="modal-toggle-row" id="toggleShowClockRow">
+      <span>Show clock</span>
+      <span class="switch-track" id="draftShowClockSwitch"><span class="switch-thumb"></span></span>
+    </div>
+
+    <div class="modal-toggle-row" id="toggle24hRow">
+      <span>24-hour format</span>
+      <span class="switch-track" id="draft24hSwitch"><span class="switch-thumb"></span></span>
+    </div>
+
+    <div class="modal-toggle-row" id="toggleSecondsRow">
+      <span>Show seconds</span>
+      <span class="switch-track" id="draftSecondsSwitch"><span class="switch-thumb"></span></span>
+    </div>
+
+    <div class="modal-toggle-row" id="toggleDateRow">
+      <span>Show date</span>
+      <span class="switch-track" id="draftDateSwitch"><span class="switch-thumb"></span></span>
+    </div>
+
+    <div class="modal-field">
+      <div class="modal-field-row">
+        <label for="clockSizeSlider">Clock Size</label>
+        <span class="range-val" id="clockSizeVal">54px</span>
+      </div>
+      <input type="range" id="clockSizeSlider" min="28" max="96" value="54">
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn" id="resetClockBtn">Reset</button>
+      <button class="btn" id="cancelClockBtn">Cancel</button>
+      <button class="btn btn-primary" id="saveClockBtn">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Search Bar Settings Modal -->
+<div class="modal-backdrop" id="searchSettingsModal">
+  <div class="modal" id="searchSettingsDialog">
+    <h3>Search Bar Settings</h3>
+    <div class="modal-watermark">𝓒𝓑𝓜 𝓽𝓪𝓫</div>
+    <p>Customize the search engine, placeholder, size, and opacity.</p>
+
+    <div class="modal-toggle-row" id="toggleShowSearchRow">
+      <span>Show search bar</span>
+      <span class="switch-track" id="draftShowSearchSwitch"><span class="switch-thumb"></span></span>
+    </div>
+
+    <div class="modal-field">
+      <label for="searchEngineSelect">Search Engine</label>
+      <select id="searchEngineSelect">
+        <option value="google">Google</option>
+        <option value="duckduckgo">DuckDuckGo</option>
+        <option value="brave">Brave Search</option>
+        <option value="bing">Bing</option>
+        <option value="youtube">YouTube</option>
+      </select>
+    </div>
+
+    <div class="modal-field">
+      <label for="searchPlaceholderInput">Placeholder Text</label>
+      <input type="text" id="searchPlaceholderInput" placeholder="Search Google...">
+    </div>
+
+    <div class="modal-field">
+      <div class="modal-field-row">
+        <label for="searchWidthSlider">Search Bar Width</label>
+        <span class="range-val" id="searchWidthVal">520px</span>
+      </div>
+      <input type="range" id="searchWidthSlider" min="300" max="820" value="520">
+    </div>
+
+    <div class="modal-field">
+      <div class="modal-field-row">
+        <label for="searchOpacitySlider">Search Bar Opacity</label>
+        <span class="range-val" id="searchOpacityVal">86%</span>
+      </div>
+      <input type="range" id="searchOpacitySlider" min="10" max="100" value="86">
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn" id="resetSearchBtn">Reset</button>
+      <button class="btn" id="cancelSearchBtn">Cancel</button>
+      <button class="btn btn-primary" id="saveSearchBtn">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Appearance Modal -->
+<div class="modal-backdrop" id="appearanceModal">
+  <div class="modal" id="appearanceDialog">
+    <h3>Edit Appearance</h3>
+    <div class="modal-watermark">𝓒𝓑𝓜 𝓽𝓪𝓫</div>
+    <p>Adjust wallpaper brightness, theme color, and section background.</p>
+
+    <div class="modal-field">
+      <div class="modal-field-row">
+        <label for="brightnessSlider">Wallpaper Brightness</label>
+        <span class="range-val" id="brightnessVal">65%</span>
+      </div>
+      <input type="range" id="brightnessSlider" min="20" max="120" value="65">
+    </div>
+
+    <div class="modal-field">
+      <div class="modal-field-row">
+        <label for="themeColorInput">Main Theme Color</label>
+      </div>
+      <div class="color-row">
+        <input type="color" id="themeColorInput" value="#e0533c">
+        <button class="swatch-btn" data-theme-swatch="#e0533c" style="background:#e0533c;" title="Coral"></button>
+        <button class="swatch-btn" data-theme-swatch="#3b82f6" style="background:#3b82f6;" title="Blue"></button>
+        <button class="swatch-btn" data-theme-swatch="#10b981" style="background:#10b981;" title="Green"></button>
+        <button class="swatch-btn" data-theme-swatch="#a855f7" style="background:#a855f7;" title="Purple"></button>
+        <button class="swatch-btn" data-theme-swatch="#f59e0b" style="background:#f59e0b;" title="Amber"></button>
+      </div>
+    </div>
+
+    <div class="modal-field">
+      <div class="modal-field-row">
+        <label for="secColorInput">Section Background Color</label>
+      </div>
+      <div class="color-row">
+        <input type="color" id="secColorInput" value="#141013">
+        <button class="swatch-btn" data-sec-swatch="#141013" style="background:#141013;" title="Dark"></button>
+        <button class="swatch-btn" data-sec-swatch="#1b1626" style="background:#1b1626;" title="Midnight"></button>
+        <button class="swatch-btn" data-sec-swatch="#121d1b" style="background:#121d1b;" title="Forest Dark"></button>
+        <button class="swatch-btn" data-sec-swatch="#241414" style="background:#241414;" title="Crimson Dark"></button>
+      </div>
+    </div>
+
+    <div class="modal-field">
+      <div class="modal-field-row">
+        <label for="secOpacitySlider">Section Background Opacity</label>
+        <span class="range-val" id="secOpacityVal">86%</span>
+      </div>
+      <input type="range" id="secOpacitySlider" min="10" max="100" value="86">
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn" id="resetAppearanceBtn">Reset</button>
+      <button class="btn" id="cancelAppearanceBtn">Cancel</button>
+      <button class="btn btn-primary" id="saveAppearanceBtn">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Bookmark Modal -->
+<div class="modal-backdrop" id="editBookmarkModal">
+  <div class="modal" id="editBookmarkDialog">
+    <h3>Edit Bookmark</h3>
+    <div class="modal-watermark">𝓒𝓑𝓜 𝓽𝓪𝓫</div>
+    <p>Update the bookmark name and URL.</p>
+
+    <div class="modal-field">
+      <label for="editBmName">Name</label>
+      <input type="text" id="editBmName" placeholder="Site Name">
+    </div>
+
+    <div class="modal-field">
+      <label for="editBmUrl">URL</label>
+      <input type="text" id="editBmUrl" placeholder="https://example.com">
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn" id="cancelEditBmBtn">Cancel</button>
+      <button class="btn btn-primary" id="saveEditBmBtn">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm Delete Bookmark Modal -->
+<div class="modal-backdrop" id="deleteBookmarkModal">
+  <div class="modal" id="deleteBookmarkDialog">
+    <h3>Delete Bookmark</h3>
+    <div class="modal-watermark">𝓒𝓑𝓜 𝓽𝓪𝓫</div>
+    <p id="deleteBookmarkMessage">Are you sure you want to delete this bookmark?</p>
+
+    <div class="modal-actions">
+      <button class="btn" id="cancelDeleteBmBtn">Cancel</button>
+      <button class="btn btn-danger" id="confirmDeleteBmBtn">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- Wallpaper Modal -->
+<div class="modal-backdrop" id="wallpaperModal">
+  <div class="modal" id="wallpaperDialog">
+    <h3>Change Wallpaper</h3>
+    <div class="modal-watermark">𝓒𝓑𝓜 𝓽𝓪𝓫</div>
+    <p>Add an image or live video (.mp4, .webm) link or choose a local file.</p>
+
+    <div class="modal-field">
+      <label>Local Image or Live Video File</label>
+      <input type="file" id="wallpaperFile" accept="image/*,video/*" style="display: none;">
+      <button class="btn" id="chooseWallpaperFileBtn" style="width: 100%; border-radius: 10px;">
+        Choose Image / Video from Computer
+      </button>
+    </div>
+
+    <div class="modal-field">
+      <label for="wallpaperUrl">Image or Live Video URL</label>
+      <input type="text" id="wallpaperUrl" placeholder="https://example.com/live-wallpaper.mp4 or image.jpg">
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn" id="resetWallpaperBtn">Reset</button>
+      <button class="btn" id="cancelWallpaperBtn">Cancel</button>
+      <button class="btn btn-primary" id="applyWallpaperBtn">Apply</button>
+    </div>
+  </div>
+</div>
+
+<!-- Bookmark Import Modal -->
+<div class="modal-backdrop" id="bookmarkModal">
+  <div class="modal modal-lg" id="bookmarkDialog">
+    <h3>Import Bookmarks</h3>
+    <div class="modal-watermark">𝓒𝓑𝓜 𝓽𝓪𝓫</div>
+    <p id="bookmarkSummary">Select bookmarks and choose how to add them.</p>
+
+    <div class="modal-field">
+      <label for="importModeSelect">Import Mode</label>
+      <select id="importModeSelect">
+        <option value="FOLDERS_AS_SECTIONS">Create separate Sections from Bookmark Folders</option>
+        <option value="SINGLE_SECTION">Add selected bookmarks into one chosen Section</option>
+      </select>
+    </div>
+
+    <div class="modal-field" id="targetSectionField" style="display: none;">
+      <label for="targetSectionSelect">Target Section</label>
+      <select id="targetSectionSelect"></select>
+    </div>
+
+    <div class="import-toolbar">
+      <div style="display: flex; gap: 6px;">
+        <button class="btn" id="selectAllBmBtn" style="padding: 5px 11px; font-size: 12px;">Select All</button>
+        <button class="btn" id="unselectAllBmBtn" style="padding: 5px 11px; font-size: 12px;">Unselect All</button>
+      </div>
+      <span id="selectedCount" style="font-size: 12px; color: var(--text-muted);">0 selected</span>
+    </div>
+
+    <div class="import-list" id="importBookmarkList"></div>
+
+    <div class="modal-actions">
+      <button class="btn" id="cancelImportBmBtn">Cancel</button>
+      <button class="btn btn-primary" id="confirmImportBmBtn">Import Selected</button>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

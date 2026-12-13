@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "𝓒𝓑𝓜 𝓽𝓪𝓫 - 𝓒𝓵𝓮𝓪𝓻 𝓑𝓸𝓸𝓴𝓶𝓪𝓻𝓴 𝓜𝓪𝓷𝓪𝓰𝓮𝓻",
+  "version": "1.0",
+  "description": "Custom new tab page with a customizable clock, search bar, live wallpapers, unlimited bookmarks, browser bookmark import/export, and a super lightweight design.",
+  "icons": {
+    "16": "logo.png",
+    "48": "logo.png",
+    "128": "logo.png"
+  },
+  "chrome_url_overrides": {
+    "newtab": "NewTab.html"
+  }
+}
