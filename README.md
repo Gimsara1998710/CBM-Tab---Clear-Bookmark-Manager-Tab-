@@ -3,8 +3,7 @@
 # 𝓒𝓑𝓜 𝓽𝓪𝓫
 
 Custom new tab page with a customizable clock, search bar, live wallpapers, unlimited bookmarks, browser bookmark import/export, and a super lightweight design.
-
-**Release Date:** January 1, 2027  
+ 
 **Version:** 1.0  
 **Author:** ΛLFHΛ
 
@@ -24,8 +23,9 @@ Custom new tab page with a customizable clock, search bar, live wallpapers, unli
 
 ## Features
 - Customizable 12h/24h clock with date and size controls
+- Save Unlimitend Bookmarks in Home Page
 - Multi-engine search bar (Google, DuckDuckGo, Brave, Bing, YouTube)
-- Image & live video (.mp4, .webm) wallpapers with persistence
+- Image & live video (.mp4, .jpg, .png) wallpapers with persistence
 - Masonry bookmark sections with drag-and-drop reordering and compact mode
 - Import bookmarks from HTML and backup/restore settings via JSON
 
@@ -35,6 +35,9 @@ Custom new tab page with a customizable clock, search bar, live wallpapers, unli
 3. Enable **Developer mode** (top right).
 4. Click **Load unpacked** and select the project folder.
 5. Open a **new tab** (`Ctrl + T`) to start using **𝓒𝓑𝓜 𝓽𝓪𝓫**.
+
+
+
 
 ## License
 Copyright © 2027. All Rights Reserved By **ΛLFHΛ**.
