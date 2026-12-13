@@ -13,6 +13,9 @@ Custom new tab page with a customizable clock, search bar, live wallpapers, unli
 ### New Tab Dashboard
 ![New Tab Dashboard](screenshots/1.png)
 
+### New Tab Bookmarks
+![New Tab Bookmarks](screenshots/3.png)
+
 ### Settings & Customization
 ![Settings and Customization](screenshots/4.png)
 
