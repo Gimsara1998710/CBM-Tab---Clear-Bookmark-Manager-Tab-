@@ -1,4 +1,4 @@
-# CBM-Tab Clear-Bookmark-Manager-Tab
+# CBM Tab   Clear Bookmark Manager Tab
 
 # 𝓒𝓑𝓜 𝓽𝓪𝓫
 
