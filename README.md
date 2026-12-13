@@ -29,7 +29,7 @@ Custom new tab page with a customizable clock, search bar, live wallpapers, unli
 - Masonry bookmark sections with drag-and-drop reordering and compact mode
 - Import bookmarks from HTML and backup/restore settings via JSON
 
-## Installation (Chromium Browsers: Brave, Chrome, Edge)
+## Installation (Firefox, Brave, Chrome, Edge & more...)
 1. Download or clone this repository and extract the folder.
 2. Open `chrome://extensions` or `brave://extensions`.
 3. Enable **Developer mode** (top right).
